@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Seni Çok Seviyorum 💕</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Arka plan kalpleri -->
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="container" id="mainContainer">
+    <div class="card">
+      <div class="emoji-top">💖</div>
+      <h1 class="question">Beni ne kadar<br>seviyorsun?</h1>
+
+      <div class="buttons">
+        <button class="btn-yes" id="yesBtn" onclick="addCok()">
+          ÇOK
+        </button>
+        <button class="btn-no" id="noBtn"
+          onmousemove="kacisBuTus(event)"
+          onmouseover="kacisBuTus(event)"
+          ontouchmove="kacisBuTusMobile(event)"
+          ontouchstart="kacisBuTusMobile(event)">
+          Hayır sevmiyorum
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÇOK butonları kaplama -->
+  <div class="cok-overlay" id="cokOverlay"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
