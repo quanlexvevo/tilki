@@ -3,37 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Seni Çok Seviyorum 💕</title>
+  <title>ne kadar?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- Arka plan kalpleri -->
-  <div class="hearts-bg" id="heartsBg"></div>
-
-  <div class="container" id="mainContainer">
-    <div class="card">
-      <div class="photo-wrap">
-        <img src="foto.jpeg" alt="Biz 💕" class="couple-photo" />
-      </div>
-      <h1 class="question">Beni ne kadar<br>seviyorsun?</h1>
-
-      <div class="buttons">
-        <button class="btn-yes" id="yesBtn" onclick="addCok()">
-          ÇOK
-        </button>
-        <button class="btn-no" id="noBtn"
-          onmousemove="kacisBuTus(event)"
-          onmouseover="kacisBuTus(event)"
-          ontouchmove="kacisBuTusMobile(event)"
-          ontouchstart="kacisBuTusMobile(event)">
-          Hayır sevmiyorum
-        </button>
-      </div>
-    </div>
+  <!-- Arka plan tilki silueti (SVG ghost) -->
+  <div class="fox-bg" aria-hidden="true">
+    <svg viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+      <!-- Kuyruk -->
+      <path d="M420 480 C480 400 520 280 490 180 C470 110 420 90 390 110 C360 130 360 200 380 280 C395 340 410 410 420 480Z" />
+      <path d="M390 110 C370 95 345 100 340 130 C335 165 355 230 375 300 C390 355 405 415 420 480 C415 410 400 340 385 275 C368 198 368 130 390 110Z" opacity="0.6"/>
+      <!-- Gövde -->
+      <ellipse cx="310" cy="400" rx="120" ry="85" />
+      <!-- Kafa -->
+      <ellipse cx="310" cy="270" rx="110" ry="100" />
+      <!-- Sol kulak -->
+      <polygon points="220,200 190,80 265,160" />
+      <!-- Sağ kulak -->
+      <polygon points="400,200 430,80 355,160" />
+      <!-- Yüz beyazı (hafif) -->
+      <ellipse cx="310" cy="295" rx="68" ry="60" opacity="0.4"/>
+      <!-- Gözler (boş, ghost) -->
+      <circle cx="278" cy="260" r="18" opacity="0.3"/>
+      <circle cx="342" cy="260" r="18" opacity="0.3"/>
+      <!-- Burun -->
+      <ellipse cx="310" cy="308" rx="18" ry="12" opacity="0.3"/>
+    </svg>
   </div>
 
-  <!-- ÇOK butonları kaplama -->
+  <!-- Parçacık arka planı -->
+  <canvas class="particles" id="particles"></canvas>
+
+  <!-- Ana içerik -->
+  <main class="stage">
+
+    <!-- Fotoğraf -->
+    <div class="photo-frame">
+      <img src="foto.jpeg" alt="" class="photo-img" />
+      <div class="photo-vignette"></div>
+    </div>
+
+    <!-- Başlık -->
+    <div class="headline">
+      <span class="headline-pre">beni</span>
+      <h1 class="headline-main">
+        ne kadar<br>
+        <em>seviyorsun?</em>
+      </h1>
+    </div>
+
+    <!-- Butonlar -->
+    <div class="actions">
+      <button class="btn-yes" id="yesBtn" onclick="addCok()">
+        <span class="btn-yes-inner">ÇOK</span>
+        <span class="btn-yes-glow"></span>
+      </button>
+
+      <button class="btn-no" id="noBtn"
+        onmousemove="kacisBuTus(event)"
+        onmouseover="kacisBuTus(event)"
+        ontouchmove="kacisBuTusMobile(event)"
+        ontouchstart="kacisBuTusMobile(event)">
+        hayır, sevmiyorum
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ÇOK overlay -->
   <div class="cok-overlay" id="cokOverlay"></div>
 
   <script src="script.js"></script>

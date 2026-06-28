@@ -1,163 +1,137 @@
-/* ===== ARKA PLAN KALPLERİ ===== */
-const HEARTS = ['💕','💗','💖','💝','💓','✨','🌸','💞'];
-const heartsBg = document.getElementById('heartsBg');
+/* ===== PARTICLES ===== */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, dots = [];
 
-function spawnBgHeart() {
-  const el = document.createElement('span');
-  el.className = 'heart-bg-item';
-  el.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
-  el.style.left = Math.random() * 100 + 'vw';
-  const dur = 6 + Math.random() * 8;
-  el.style.animationDuration = dur + 's';
-  el.style.fontSize = (1 + Math.random() * 2) + 'rem';
-  el.style.animationDelay = (Math.random() * 4) + 's';
-  heartsBg.appendChild(el);
-  setTimeout(() => el.remove(), (dur + 4) * 1000);
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function makeDot() {
+  return {
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 0.5 + Math.random() * 1.2,
+    a: Math.random() * Math.PI * 2,
+    speed: 0.15 + Math.random() * 0.25,
+    opacity: 0.08 + Math.random() * 0.18,
+    pulse: Math.random() * Math.PI * 2,
+    pulseSpeed: 0.008 + Math.random() * 0.012,
+  };
 }
 
-for (let i = 0; i < 14; i++) {
-  setTimeout(spawnBgHeart, i * 400);
+for (let i = 0; i < 55; i++) dots.push(makeDot());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  dots.forEach(d => {
+    d.x += Math.cos(d.a) * d.speed;
+    d.y += Math.sin(d.a) * d.speed * 0.5 - 0.15;
+    d.pulse += d.pulseSpeed;
+    if (d.y < -10) { d.y = H + 10; d.x = Math.random() * W; }
+    if (d.x < -10) d.x = W + 10;
+    if (d.x > W + 10) d.x = -10;
+    const op = d.opacity * (0.7 + 0.3 * Math.sin(d.pulse));
+
+    // ~1/3 kırmızı, kalanı krem
+    const isRed = d.r < 0.9;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = isRed
+      ? `rgba(201,24,74,${op})`
+      : `rgba(240,230,211,${op * 0.6})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
 }
-setInterval(spawnBgHeart, 700);
+animateParticles();
 
-/* ===== ÇOK BUTONU ===== */
-const overlay = document.getElementById('cokOverlay');
+/* ===== COK SISTEMI ===== */
+const overlay   = document.getElementById('cokOverlay');
+let clickCount  = 0;
 
-// Her tıkta eklenen "ÇOK" sayısı artar
-let cokCount = 0;
-let clickCount = 0;
-
-// Renk paleti — pembe-kırmızı tonları
-const COK_COLORS = [
-  { bg: '#e91e8c', text: '#fff' },
-  { bg: '#ff2d6e', text: '#fff' },
-  { bg: '#ff6eb4', text: '#fff' },
-  { bg: '#c2185b', text: '#fff' },
-  { bg: '#ff4081', text: '#fff' },
-  { bg: '#ad1457', text: '#fff' },
-  { bg: '#f06292', text: '#fff' },
-  { bg: '#ff80ab', text: '#fff' },
+const COK_STYLES = [
+  { color: '#c9184a', size: 1.0 },
+  { color: '#ff2d6e', size: 0.85 },
+  { color: '#f0e6d3', size: 0.75 },
+  { color: '#ff6b6b', size: 0.9 },
+  { color: '#c9184a', size: 1.1 },
+  { color: '#ff4081', size: 0.8 },
+  { color: '#f0e6d3', size: 0.65 },
 ];
 
-// "ÇOK" metni: tıklama sayısına göre uzar
 function getCokText(n) {
-  let s = 'ÇOK';
-  for (let i = 0; i < n; i++) s += ' ÇOK';
-  return s;
-}
-
-// Rastgele çakışmayan pozisyon bulmaya çalış
-function randomPos(width, height) {
-  const maxX = window.innerWidth  - width  - 8;
-  const maxY = window.innerHeight - height - 8;
-  const x = 8 + Math.random() * Math.max(0, maxX);
-  const y = 8 + Math.random() * Math.max(0, maxY);
-  return { x, y };
+  const repeats = Math.min(n, 6);
+  return Array(repeats).fill('çok').join(' ');
 }
 
 function addCok() {
   clickCount++;
 
-  // Her tıklamada eklenecek buton sayısı: 1, 2, 3, 4... (max 8)
-  const toAdd = Math.min(clickCount, 8);
+  const perClick = Math.min(2 + Math.floor(clickCount / 2), 10);
 
-  for (let i = 0; i < toAdd; i++) {
-    cokCount++;
-    const colorSet = COK_COLORS[(cokCount - 1) % COK_COLORS.length];
-    const text     = getCokText(Math.min(clickCount - 1, 5));
+  for (let i = 0; i < perClick; i++) {
+    const style  = COK_STYLES[(clickCount + i) % COK_STYLES.length];
+    const text   = getCokText(Math.max(1, Math.min(clickCount, 6)));
+    const fs     = clamp(18 + clickCount * 4, 18, 80) * style.size;
 
-    const btn = document.createElement('button');
-    btn.className   = 'cok-btn';
-    btn.textContent = text + ' 💕';
+    const el = document.createElement('div');
+    el.className   = 'cok-btn';
+    el.textContent = text;
+    el.style.fontSize = fs + 'px';
+    el.style.color    = style.color;
+    el.style.animationDelay = (i * 55) + 'ms';
+    el.style.opacity  = (0.55 + Math.random() * 0.45).toString();
 
-    // Boyutu tıklamaya göre büyüt (min 13px, max 30px)
-    const fs = Math.min(13 + clickCount * 2, 30);
-    btn.style.fontSize = fs + 'px';
+    overlay.appendChild(el);
 
-    const padV = Math.max(8,  4  + clickCount);
-    const padH = Math.max(18, 10 + clickCount * 2);
-    btn.style.padding = `${padV}px ${padH}px`;
-
-    btn.style.background = colorSet.bg;
-    btn.style.color      = colorSet.text;
-    btn.style.animationDelay = (i * 60) + 'ms';
-
-    overlay.appendChild(btn);
-
-    // Tahmini boyutu hesapla, sonra konumla
     requestAnimationFrame(() => {
-      const w = btn.offsetWidth  || 120;
-      const h = btn.offsetHeight || 44;
-      const pos = randomPos(w, h);
-      btn.style.left = pos.x + 'px';
-      btn.style.top  = pos.y + 'px';
+      const w = el.offsetWidth  || 100;
+      const h = el.offsetHeight || 40;
+      el.style.left = clamp(8, Math.random() * (window.innerWidth  - w - 16), window.innerWidth  - w - 8) + 'px';
+      el.style.top  = clamp(8, Math.random() * (window.innerHeight - h - 16), window.innerHeight - h - 8) + 'px';
     });
   }
 
-  // "ÇOK" butonu metnini de güncelle
-  const yesBtn = document.getElementById('yesBtn');
-  if (clickCount > 1) {
-    yesBtn.textContent = '💕 ÇOK'.repeat(Math.min(clickCount, 4)).trim();
-    if (clickCount > 6) yesBtn.textContent = '💖 ÇOK ÇOK ÇOK ÇOK ÇOK!';
-  }
-
-  // 30+ tıklamada overlay pointer-events açılır (tıklanabilir ÇOK lar)
-  if (cokCount > 30) {
-    overlay.style.pointerEvents = 'auto';
-    overlay.querySelectorAll('.cok-btn').forEach(b => {
-      b.style.pointerEvents = 'auto';
-      b.style.cursor = 'pointer';
-      b.onclick = () => addCok();
-    });
+  // Buton metnini güncelle
+  const yesBtn = document.getElementById('yesBtn').querySelector('.btn-yes-inner');
+  if (clickCount >= 3) {
+    const repeats = Math.min(clickCount, 5);
+    yesBtn.textContent = Array(repeats).fill('ÇOK').join(' · ');
   }
 }
 
-/* ===== HAYIR BUTONU KAÇIŞ ===== */
+function clamp(min, val, max) { return Math.min(Math.max(min, val), max); }
+
+/* ===== HAYIR KAÇIŞ ===== */
 const noBtn = document.getElementById('noBtn');
-let noBtnFixed = false;
+let fixed   = false;
 
-function getBtnSize() {
-  return { w: noBtn.offsetWidth, h: noBtn.offsetHeight };
-}
-
-function escapeToRandom() {
-  if (!noBtnFixed) {
-    // İlk kaçışta absolute'dan fixed'a geç
-    noBtnFixed = true;
+function escape() {
+  if (!fixed) {
+    fixed = true;
     const rect = noBtn.getBoundingClientRect();
     noBtn.classList.add('escaping');
-    noBtn.style.left = rect.left + 'px';
-    noBtn.style.top  = rect.top  + 'px';
-    noBtn.style.margin = '0';
-    noBtn.style.transition = 'left 0.25s cubic-bezier(0.34,1.56,0.64,1), top 0.25s cubic-bezier(0.34,1.56,0.64,1)';
+    noBtn.style.left       = rect.left + 'px';
+    noBtn.style.top        = rect.top  + 'px';
+    noBtn.style.margin     = '0';
+    noBtn.style.transition = 'left 0.28s cubic-bezier(0.22,1,0.36,1), top 0.28s cubic-bezier(0.22,1,0.36,1)';
   }
-
-  const { w, h } = getBtnSize();
-  const maxX = window.innerWidth  - w  - 8;
-  const maxY = window.innerHeight - h  - 8;
-  const newX = 8 + Math.random() * Math.max(0, maxX);
-  const newY = 8 + Math.random() * Math.max(0, maxY);
-  noBtn.style.left = newX + 'px';
-  noBtn.style.top  = newY + 'px';
+  const w = noBtn.offsetWidth  || 180;
+  const h = noBtn.offsetHeight || 44;
+  noBtn.style.left = clamp(8, Math.random() * (window.innerWidth  - w - 16), window.innerWidth  - w - 8) + 'px';
+  noBtn.style.top  = clamp(8, Math.random() * (window.innerHeight - h - 16), window.innerHeight - h - 8) + 'px';
 }
 
-// Desktop: mousemove / mouseover
-function kacisBuTus(e) {
-  escapeToRandom();
-}
+function kacisBuTus(e)       { escape(); }
+function kacisBuTusMobile(e) { e.preventDefault(); escape(); }
 
-// Mobile: touchstart / touchmove
-function kacisBuTusMobile(e) {
-  e.preventDefault(); // default tıklamayı engelle
-  escapeToRandom();
-}
-
-// Çok küçük ekranlarda buton kaçarsa ekran dışına çıkmasın
 window.addEventListener('resize', () => {
-  if (!noBtnFixed) return;
-  const { w, h } = getBtnSize();
-  const x = Math.min(parseFloat(noBtn.style.left), window.innerWidth  - w - 8);
-  const y = Math.min(parseFloat(noBtn.style.top),  window.innerHeight - h - 8);
-  noBtn.style.left = Math.max(8, x) + 'px';
-  noBtn.style.top  = Math.max(8, y) + 'px';
+  if (!fixed) return;
+  const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  noBtn.style.left = clamp(8, parseFloat(noBtn.style.left), window.innerWidth  - w - 8) + 'px';
+  noBtn.style.top  = clamp(8, parseFloat(noBtn.style.top),  window.innerHeight - h - 8) + 'px';
 });
